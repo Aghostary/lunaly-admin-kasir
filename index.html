@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kasir & Stok - LUNALY</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #888; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #555; }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800">
+
+    <!-- Halaman Login -->
+    <div id="login-screen" class="flex items-center justify-center h-screen">
+        <div class="bg-white p-8 rounded-2xl shadow-xl w-full max-w-sm">
+            <div class="flex flex-col items-center mb-6">
+                <i class="ph ph-sparkle text-5xl text-pink-500"></i>
+                <h1 class="text-3xl font-bold text-gray-700 mt-2">LUNALY</h1>
+                <p class="text-gray-500">Silakan masuk untuk melanjutkan</p>
+            </div>
+            <form id="login-form">
+                <div class="mb-4">
+                    <label for="username" class="block text-sm font-medium text-gray-700 mb-1">Username</label>
+                    <input type="text" id="username" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-400 focus:border-transparent transition" required>
+                </div>
+                <div class="mb-6">
+                    <label for="password" class="block text-sm font-medium text-gray-700 mb-1">Password</label>
+                    <input type="password" id="password" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-400 focus:border-transparent transition" required>
+                </div>
+                <p id="login-error" class="text-red-500 text-sm mb-4 text-center hidden">Username atau password salah!</p>
+                <button type="submit" class="w-full bg-pink-500 text-white py-3 rounded-lg shadow-lg hover:bg-pink-600 transition-all duration-300 font-bold text-lg">
+                    Login
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Container Utama Aplikasi (Awalnya disembunyikan) -->
+    <div id="main-app" class="flex-col h-screen hidden">
+
+        <!-- Header Aplikasi -->
+        <header class="bg-white shadow-md w-full p-4 flex justify-between items-center z-10">
+            <div class="flex items-center gap-3">
+                <i class="ph ph-sparkle text-3xl text-pink-500"></i>
+                <h1 class="text-2xl font-bold text-gray-700">LUNALY</h1>
+            </div>
+            <div class="flex items-center gap-4">
+                <!-- Tombol Navigasi untuk berpindah halaman -->
+                <nav id="main-nav" class="flex gap-2">
+                    <button id="btn-kasir" class="bg-pink-500 text-white px-4 py-2 rounded-lg shadow hover:bg-pink-600 transition-all duration-300 flex items-center gap-2">
+                        <i class="ph ph-shopping-cart-simple"></i>
+                        <span>Kasir</span>
+                    </button>
+                    <button id="btn-stok" class="bg-gray-200 text-gray-700 px-4 py-2 rounded-lg shadow hover:bg-gray-300 transition-all duration-300 flex items-center gap-2">
+                        <i class="ph ph-package"></i>
+                        <span>Manajemen Stok</span>
+                    </button>
+                </nav>
+                <div class="border-l pl-4 flex items-center gap-3">
+                    <div class="text-right">
+                        <p id="user-name" class="font-semibold text-sm"></p>
+                        <p id="user-role" class="text-xs text-gray-500"></p>
+                    </div>
+                    <button id="btn-logout" class="bg-red-500 text-white w-10 h-10 rounded-full flex items-center justify-center shadow hover:bg-red-600 transition">
+                        <i class="ph ph-sign-out text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Konten Utama (Halaman akan berganti di sini) -->
+        <main class="flex-grow p-4 md:p-6 overflow-y-auto bg-gray-50">
+
+            <!-- Halaman Kasir (Point of Sale) -->
+            <div id="halaman-kasir">
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Kolom Kiri: Daftar Produk -->
+                    <div class="lg:col-span-2">
+                        <h2 class="text-xl font-semibold mb-4">Pilih Produk</h2>
+                        <div id="product-list" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4"></div>
+                    </div>
+
+                    <!-- Kolom Kanan: Keranjang Belanja -->
+                    <div class="lg:col-span-1 bg-white p-6 rounded-xl shadow-lg">
+                        <h2 class="text-xl font-semibold mb-4 border-b pb-3">Keranjang</h2>
+                        <div id="cart-items" class="space-y-3 mb-4 max-h-80 overflow-y-auto pr-2">
+                            <p id="cart-empty-msg" class="text-gray-500">Keranjang masih kosong.</p>
+                        </div>
+                        <div class="border-t pt-4 space-y-3">
+                            <div class="flex justify-between font-semibold text-lg">
+                                <span>Total</span>
+                                <span id="cart-total">Rp 0</span>
+                            </div>
+                            <button id="btn-checkout" class="w-full bg-green-500 text-white py-3 rounded-lg shadow hover:bg-green-600 transition-all duration-300 font-bold text-lg disabled:bg-gray-300 disabled:cursor-not-allowed">
+                                Bayar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Halaman Manajemen Stok -->
+            <div id="halaman-stok" class="hidden">
+                 <div class="bg-white p-6 rounded-xl shadow-lg">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-xl font-semibold">Daftar Stok Produk</h2>
+                        <button id="btn-tambah-produk" class="bg-pink-500 text-white px-4 py-2 rounded-lg shadow hover:bg-pink-600 transition-all duration-300 flex items-center gap-2">
+                            <i class="ph ph-plus-circle"></i>
+                            <span>Tambah Produk</span>
+                        </button>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left">
+                            <thead><tr class="bg-gray-100"><th class="p-3">Nama</th><th class="p-3">Harga</th><th class="p-3">Stok</th><th class="p-3 text-center">Aksi</th></tr></thead>
+                            <tbody id="stock-table-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal untuk Tambah/Edit Produk -->
+    <div id="product-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden z-20">
+        <div class="bg-white p-8 rounded-xl shadow-2xl w-full max-w-md">
+            <h2 id="modal-title" class="text-2xl font-bold mb-6">Tambah Produk Baru</h2>
+            <form id="product-form"><input type="hidden" id="product-id"><div class="mb-4"><label for="product-name" class="block text-sm font-medium text-gray-700 mb-1">Nama Produk</label><input type="text" id="product-name" class="w-full p-2 border border-gray-300 rounded-lg" required></div><div class="mb-4"><label for="product-price" class="block text-sm font-medium text-gray-700 mb-1">Harga (Rp)</label><input type="number" id="product-price" class="w-full p-2 border border-gray-300 rounded-lg" required></div><div class="mb-4"><label for="product-stock" class="block text-sm font-medium text-gray-700 mb-1">Jumlah Stok</label><input type="number" id="product-stock" class="w-full p-2 border border-gray-300 rounded-lg" required></div><div class="mb-6"><label for="product-image" class="block text-sm font-medium text-gray-700 mb-1">URL Gambar (Opsional)</label><input type="text" id="product-image" class="w-full p-2 border border-gray-300 rounded-lg" placeholder="https://..."></div><div class="flex justify-end gap-4"><button type="button" id="btn-batal" class="bg-gray-200 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-300">Batal</button><button type="submit" class="bg-pink-500 text-white px-4 py-2 rounded-lg hover:bg-pink-600">Simpan</button></div></form>
+        </div>
+    </div>
+
+    <script>
+        // --- DATABASE PENGGUNA (SEMENTARA) ---
+        const USERS = {
+            'admin': { password: 'admin123', role: 'Admin', name: 'Admin LUNALY' },
+            'kasir': { password: 'kasir123', role: 'Kasir', name: 'Kasir 1' }
+        };
+
+        // --- STATE APLIKASI ---
+        let currentUser = null; // Menyimpan info user yang sedang login
+        let products = [];
+        let cart = [];
+
+        // --- ELEMEN DOM ---
+        const loginScreen = document.getElementById('login-screen');
+        const mainApp = document.getElementById('main-app');
+        const loginForm = document.getElementById('login-form');
+        const loginError = document.getElementById('login-error');
+        
+        const pageKasir = document.getElementById('halaman-kasir');
+        const pageStok = document.getElementById('halaman-stok');
+        const btnKasir = document.getElementById('btn-kasir');
+        const btnStok = document.getElementById('btn-stok');
+        const btnLogout = document.getElementById('btn-logout');
+        const userNameDisplay = document.getElementById('user-name');
+        const userRoleDisplay = document.getElementById('user-role');
+
+        const productList = document.getElementById('product-list');
+        const cartItems = document.getElementById('cart-items');
+        const cartEmptyMsg = document.getElementById('cart-empty-msg');
+        const cartTotal = document.getElementById('cart-total');
+        const checkoutButton = document.getElementById('btn-checkout');
+        const stockTableBody = document.getElementById('stock-table-body');
+        const modal = document.getElementById('product-modal');
+        const modalTitle = document.getElementById('modal-title');
+        const productForm = document.getElementById('product-form');
+        const btnTambahProduk = document.getElementById('btn-tambah-produk');
+        const btnBatal = document.getElementById('btn-batal');
+
+        // --- FUNGSI-FUNGSI LOGIN & UI ---
+        const handleLogin = (event) => {
+            event.preventDefault();
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+
+            if (USERS[username] && USERS[username].password === password) {
+                currentUser = { username, ...USERS[username] };
+                loginError.classList.add('hidden');
+                loginScreen.classList.add('hidden');
+                mainApp.style.display = 'flex'; // Menggunakan style.display agar flexbox aktif
+                setupUIForRole();
+                loadInitialData(); // Muat data setelah login
+            } else {
+                loginError.classList.remove('hidden');
+            }
+        };
+
+        const handleLogout = () => {
+            currentUser = null;
+            mainApp.style.display = 'none';
+            loginScreen.classList.remove('hidden');
+            loginForm.reset();
+        };
+
+        const setupUIForRole = () => {
+            if (!currentUser) return;
+            userNameDisplay.textContent = currentUser.name;
+            userRoleDisplay.textContent = currentUser.role;
+
+            if (currentUser.role === 'Admin') {
+                btnStok.style.display = 'flex';
+            } else if (currentUser.role === 'Kasir') {
+                btnStok.style.display = 'none';
+                // Pastikan kasir selalu di halaman kasir
+                showPage('kasir');
+            }
+        };
+
+        const showPage = (pageName) => {
+             if (pageName === 'kasir') {
+                pageKasir.classList.remove('hidden');
+                pageStok.classList.add('hidden');
+                btnKasir.classList.replace('bg-gray-200', 'bg-pink-500');
+                btnKasir.classList.replace('text-gray-700', 'text-white');
+                btnStok.classList.replace('bg-pink-500', 'bg-gray-200');
+                btnStok.classList.replace('text-white', 'text-gray-700');
+            } else if (pageName === 'stok') {
+                pageStok.classList.remove('hidden');
+                pageKasir.classList.add('hidden');
+                btnStok.classList.replace('bg-gray-200', 'bg-pink-500');
+                btnStok.classList.replace('text-gray-700', 'text-white');
+                btnKasir.classList.replace('bg-pink-500', 'bg-gray-200');
+                btnKasir.classList.replace('text-white', 'text-gray-700');
+            }
+        }
+
+        // --- FUNGSI-FUNGSI APLIKASI KASIR & STOK (Sama seperti sebelumnya) ---
+        const loadInitialData = () => {
+             // Menggunakan localStorage untuk menyimpan data produk
+            const savedProducts = localStorage.getItem('lunaly_products');
+            if (savedProducts) {
+                products = JSON.parse(savedProducts);
+            } else {
+                // Jika tidak ada data, gunakan data default
+                products = [
+                    { id: 1, name: 'Cincin Mutiara', price: 75000, stock: 20, image: 'https://placehold.co/300x300/f871b1/ffffff?text=Cincin' },
+                    { id: 2, name: 'Kalung Kristal', price: 125000, stock: 15, image: 'https://placehold.co/300x300/fb923c/ffffff?text=Kalung' },
+                    { id: 3, name: 'Gelang Manik', price: 55000, stock: 30, image: 'https://placehold.co/300x300/facc15/ffffff?text=Gelang' },
+                    { id: 4, name: 'Anting Emas', price: 95000, stock: 25, image: 'https://placehold.co/300x300/a3e635/ffffff?text=Anting' },
+                ];
+            }
+            renderAll();
+        };
+
+        const saveData = () => {
+            localStorage.setItem('lunaly_products', JSON.stringify(products));
+        };
+
+        const renderAll = () => {
+            renderProducts();
+            renderCart();
+            renderStockTable();
+        };
+
+        const formatRupiah = (number) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(number);
+
+        const renderProducts = () => {
+            productList.innerHTML = '';
+            products.forEach(p => {
+                const isOutOfStock = p.stock === 0;
+                productList.innerHTML += `<div class="bg-white rounded-lg shadow p-4 flex flex-col justify-between cursor-pointer transition-transform transform hover:scale-105 ${isOutOfStock ? 'opacity-50 cursor-not-allowed' : ''}" onclick="${isOutOfStock ? '' : `addToCart(${p.id})`}"><img src="${p.image || 'https://placehold.co/300x300/e2e8f0/94a3b8?text=LUNALY'}" alt="${p.name}" class="w-full h-32 object-cover rounded-md mb-3"><div><h3 class="font-semibold text-sm">${p.name}</h3><p class="text-pink-500 font-bold">${formatRupiah(p.price)}</p><p class="text-xs text-gray-500 mt-1">Stok: ${p.stock}</p></div></div>`;
+            });
+        };
+
+        const addToCart = (productId) => {
+            const product = products.find(p => p.id === productId);
+            if (product.stock > 0) {
+                const cartItem = cart.find(item => item.id === productId);
+                if (cartItem) {
+                    if(product.stock > cartItem.quantity) cartItem.quantity++; else alert('Stok tidak mencukupi!');
+                } else {
+                    cart.push({ ...product, quantity: 1 });
+                }
+                renderCart();
+            }
+        };
+
+        const renderCart = () => {
+            cartItems.innerHTML = '';
+            cartEmptyMsg.style.display = cart.length === 0 ? 'block' : 'none';
+            cart.forEach(item => {
+                cartItems.innerHTML += `<div class="flex justify-between items-center"><div><p class="font-semibold">${item.name}</p><p class="text-sm text-gray-600">${formatRupiah(item.price)}</p></div><div class="flex items-center gap-2"><button onclick="updateQuantity(${item.id}, -1)" class="w-6 h-6 bg-gray-200 rounded-full font-bold">-</button><span>${item.quantity}</span><button onclick="updateQuantity(${item.id}, 1)" class="w-6 h-6 bg-gray-200 rounded-full font-bold">+</button></div></div>`;
+            });
+            updateCartTotal();
+        };
+        
+        const updateQuantity = (productId, change) => {
+            const cartItem = cart.find(item => item.id === productId);
+            const product = products.find(p => p.id === productId);
+            if (cartItem) {
+                const newQuantity = cartItem.quantity + change;
+                if (newQuantity > 0) {
+                    if (newQuantity <= product.stock) cartItem.quantity = newQuantity; else alert('Stok tidak mencukupi!');
+                } else {
+                    cart = cart.filter(item => item.id !== productId);
+                }
+            }
+            renderCart();
+        };
+
+        const updateCartTotal = () => {
+            const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            cartTotal.textContent = formatRupiah(total);
+            checkoutButton.disabled = cart.length === 0;
+        };
+
+        const checkout = () => {
+            if (cart.length === 0) return;
+            cart.forEach(cartItem => {
+                const product = products.find(p => p.id === cartItem.id);
+                if (product) product.stock -= cartItem.quantity;
+            });
+            alert(`Transaksi berhasil! Total: ${cartTotal.textContent}`);
+            cart = [];
+            saveData();
+            renderAll();
+        };
+
+        const renderStockTable = () => {
+            stockTableBody.innerHTML = '';
+            products.forEach(p => {
+                stockTableBody.innerHTML += `<tr class="border-b"><td class="p-3">${p.name}</td><td class="p-3">${formatRupiah(p.price)}</td><td class="p-3">${p.stock}</td><td class="p-3 text-center"><button onclick="editProduct(${p.id})" class="text-blue-500 hover:text-blue-700 mr-2"><i class="ph ph-pencil-simple"></i></button><button onclick="deleteProduct(${p.id})" class="text-red-500 hover:text-red-700"><i class="ph ph-trash"></i></button></td></tr>`;
+            });
+        };
+
+        const openModal = (product = null) => {
+            productForm.reset();
+            if (product) {
+                modalTitle.textContent = 'Edit Produk';
+                Object.keys(product).forEach(key => {
+                    const el = document.getElementById(`product-${key}`);
+                    if (el) el.value = product[key] || '';
+                });
+            } else {
+                modalTitle.textContent = 'Tambah Produk Baru';
+            }
+            modal.classList.remove('hidden');
+        };
+
+        const closeModal = () => modal.classList.add('hidden');
+        
+        const handleFormSubmit = (event) => {
+            event.preventDefault();
+            const id = document.getElementById('product-id').value;
+            const newProductData = {
+                name: document.getElementById('product-name').value,
+                price: parseInt(document.getElementById('product-price').value),
+                stock: parseInt(document.getElementById('product-stock').value),
+                image: document.getElementById('product-image').value
+            };
+
+            if (id) {
+                const index = products.findIndex(p => p.id == id);
+                if (index > -1) products[index] = { ...products[index], ...newProductData };
+            } else {
+                const newId = products.length > 0 ? Math.max(...products.map(p => p.id)) + 1 : 1;
+                products.push({ id: newId, ...newProductData });
+            }
+            
+            closeModal();
+            saveData();
+            renderAll();
+        };
+
+        const editProduct = (id) => openModal(products.find(p => p.id === id));
+
+        const deleteProduct = (id) => {
+            if (confirm('Yakin ingin menghapus produk ini?')) {
+                products = products.filter(p => p.id !== id);
+                saveData();
+                renderAll();
+            }
+        };
+
+        // --- EVENT LISTENERS ---
+        loginForm.addEventListener('submit', handleLogin);
+        btnLogout.addEventListener('click', handleLogout);
+        btnKasir.addEventListener('click', () => showPage('kasir'));
+        btnStok.addEventListener('click', () => showPage('stok'));
+        checkoutButton.addEventListener('click', checkout);
+        btnTambahProduk.addEventListener('click', () => openModal());
+        btnBatal.addEventListener('click', closeModal);
+        productForm.addEventListener('submit', handleFormSubmit);
+
+    </script>
+</body>
+</html>
